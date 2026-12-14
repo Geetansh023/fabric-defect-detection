@@ -1,0 +1,37 @@
+# Central configuration. Every script (dataset.py, train.py, evaluate.py,
+# gradcam.py, app.py) reads its settings from this file.
+#
+# Relative paths are resolved from the repository root.
+
+dataset:
+  # Folder that holds the split sub-folders (train/ and val/).
+  root: data/fabric
+  image_size: 224          # images are resized to this square size
+  num_workers: 4           # DataLoader worker processes (use 0 on Windows)
+  val_fraction: 0.2        # only used when there is no val/ folder
+  seed: 42
+
+training:
+  batch_size: 32
+  epochs: 10               # stage 1: train the new classifier head only
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  scheduler_step: 4        # StepLR: multiply the learning rate by gamma every N epochs
+  scheduler_gamma: 0.1
+  fine_tune_epochs: 5      # stage 2: unfreeze the last residual block and fine-tune
+  fine_tune_learning_rate: 0.0001
+
+model:
+  backbone: resnet18       # resnet18, resnet34 or resnet50 (torchvision)
+  num_classes: 4
+  # The order of this list defines the label ids, so keep it fixed once trained.
+  class_names:
+    - good
+    - hole
+    - patched
+    - stain
+  dropout: 0.2
+
+output:
+  checkpoint: checkpoints/best_model.pt
+  output_dir: outputs      # training curves, confusion matrix, Grad-CAM images
